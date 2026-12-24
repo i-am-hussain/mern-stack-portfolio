@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 
-const StackOrbit = dynamic(() => import("./StockOrbit"), {
+const StackOrbit = dynamic(() => import("./StackOrbit"), {
   ssr: false,
   loading: () => (
     <div className="absolute inset-0 grid place-items-center">

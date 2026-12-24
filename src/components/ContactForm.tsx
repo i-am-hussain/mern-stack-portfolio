@@ -113,13 +113,14 @@ export default function ContactForm() {
   if (status === "success") {
     return (
       <div
-        className="glass flex h-full min-h-[28rem] flex-col items-center justify-center rounded-3xl p-8 text-center"
+        className="glass relative flex h-full min-h-[28rem] flex-col items-center justify-center overflow-hidden rounded-[2rem] p-8 text-center"
         role="status"
         aria-live="polite"
       >
-        <span className="relative grid size-16 place-items-center rounded-full border border-mint/30 bg-mint/10">
-          <span className="absolute inset-0 animate-ping rounded-full border border-mint/20" />
-          <CheckCircle2 className="size-8 text-mint" />
+        <span className="pointer-events-none absolute -top-24 left-1/2 h-56 w-56 -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(200,247,81,0.16),transparent_65%)] blur-2xl" />
+        <span className="relative grid size-16 place-items-center rounded-full border border-acid/35 bg-acid/10">
+          <span className="absolute inset-0 animate-ping rounded-full border border-acid/25" />
+          <CheckCircle2 className="size-8 text-acid" />
         </span>
         <h3 className="mt-6 font-display text-2xl font-medium tracking-tight text-white">
           Message received{sentName ? `, ${sentName}` : ""}.
@@ -134,7 +135,7 @@ export default function ContactForm() {
             setStatus("idle");
             setSentName("");
           }}
-          className="mt-7 rounded-full border border-white/12 bg-white/[0.03] px-5 py-2.5 text-sm text-slate-200 transition-colors hover:border-mint/30 hover:text-mint"
+          className="mt-7 rounded-full border border-white/12 bg-white/[0.03] px-5 py-2.5 text-sm text-slate-200 transition-colors hover:border-acid/40 hover:text-acid"
         >
           Send another message
         </button>
@@ -145,18 +146,19 @@ export default function ContactForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="glass relative overflow-hidden rounded-3xl p-6 sm:p-8"
+      className="relative overflow-hidden rounded-[2rem] border border-white/[0.08] bg-gradient-to-b from-white/[0.05] to-white/[0.012] p-6 backdrop-blur-xl sm:p-8"
       noValidate
     >
-      <div className="pointer-events-none absolute -right-20 -top-20 size-52 rounded-full bg-[radial-gradient(circle,rgba(94,234,212,0.12),transparent_65%)] blur-2xl" />
+      <span className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-acid/60 to-transparent" />
+      <div className="pointer-events-none absolute -right-20 -top-20 size-56 rounded-full bg-[radial-gradient(circle,rgba(200,247,81,0.13),transparent_65%)] blur-2xl" />
 
       <div className="relative">
         <div className="flex items-center justify-between gap-3">
           <h3 className="font-display text-lg font-medium tracking-tight text-white">
             Tell me about your project
           </h3>
-          <span className="hidden items-center gap-1.5 font-mono text-[0.58rem] uppercase tracking-[0.16em] text-slate-500 sm:flex">
-            <span className="size-1.5 rounded-full bg-mint" />
+          <span className="hidden items-center gap-1.5 font-mono text-[0.58rem] uppercase tracking-[0.16em] text-slate-400 sm:flex">
+            <span className="size-1.5 rounded-full bg-acid" />
             Replies in ~24h
           </span>
         </div>
@@ -167,7 +169,7 @@ export default function ContactForm() {
               htmlFor="name"
               className="mb-1.5 block text-[0.75rem] font-medium text-slate-300"
             >
-              Name <span className="text-mint/70">*</span>
+              Name <span className="text-acid/80">*</span>
             </label>
             <input
               id="name"
@@ -198,7 +200,7 @@ export default function ContactForm() {
               htmlFor="email"
               className="mb-1.5 block text-[0.75rem] font-medium text-slate-300"
             >
-              Email <span className="text-mint/70">*</span>
+              Email <span className="text-acid/80">*</span>
             </label>
             <input
               id="email"
@@ -230,7 +232,7 @@ export default function ContactForm() {
             htmlFor="subject"
             className="mb-1.5 block text-[0.75rem] font-medium text-slate-300"
           >
-            Subject <span className="text-slate-600">(optional)</span>
+            Subject <span className="text-slate-500">(optional)</span>
           </label>
           <input
             id="subject"
@@ -250,9 +252,9 @@ export default function ContactForm() {
               htmlFor="message"
               className="block text-[0.75rem] font-medium text-slate-300"
             >
-              Message <span className="text-mint/70">*</span>
+              Message <span className="text-acid/80">*</span>
             </label>
-            <span className="font-mono text-[0.6rem] text-slate-600">
+            <span className="font-mono text-[0.6rem] text-slate-500">
               {values.message.length}/5000
             </span>
           </div>
@@ -312,7 +314,7 @@ export default function ContactForm() {
           <button
             type="submit"
             disabled={status === "submitting"}
-            className="group inline-flex items-center justify-center gap-2 rounded-full bg-mint px-6 py-3 text-sm font-semibold text-[#04120f] transition-all hover:-translate-y-0.5 hover:bg-[#7df5e2] disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0"
+            className="group inline-flex items-center justify-center gap-2 rounded-full bg-acid px-6 py-3 text-sm font-semibold text-[#0a1204] shadow-[0_0_34px_-10px_rgba(200,247,81,0.75)] transition-all hover:-translate-y-0.5 hover:bg-[#d6ff6b] disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0"
           >
             {status === "submitting" ? (
               <>
