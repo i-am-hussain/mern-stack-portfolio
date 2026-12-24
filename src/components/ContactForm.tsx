@@ -82,13 +82,17 @@ export default function ContactForm() {
         body: JSON.stringify(values),
       });
 
-      const payload = (await response.json().catch(() => null)) as
-        | { error?: string; fields?: Record<string, string>; ok?: boolean }
-        | null;
+      const payload = (await response.json().catch(() => null)) as {
+        error?: string;
+        fields?: Record<string, string>;
+        ok?: boolean;
+      } | null;
 
       if (!response.ok) {
         if (payload?.fields) {
-          setErrors(payload.fields as Partial<Record<keyof FormValues, string>>);
+          setErrors(
+            payload.fields as Partial<Record<keyof FormValues, string>>,
+          );
         }
         setStatus("error");
         setFeedback(
@@ -126,8 +130,8 @@ export default function ContactForm() {
           Message received{sentName ? `, ${sentName}` : ""}.
         </h3>
         <p className="mt-3 max-w-sm text-[0.9rem] leading-relaxed text-slate-400">
-          Thanks for reaching out — your message is in my inbox and saved safely.
-          I usually reply within 24 hours.
+          Thanks for reaching out — your message is in my inbox. I usually reply
+          within 24 hours.
         </p>
         <button
           type="button"
@@ -186,10 +190,7 @@ export default function ContactForm() {
               required
             />
             {errors.name ? (
-              <p
-                id="name-error"
-                className="mt-1.5 text-[0.7rem] text-rose-300"
-              >
+              <p id="name-error" className="mt-1.5 text-[0.7rem] text-rose-300">
                 {errors.name}
               </p>
             ) : null}

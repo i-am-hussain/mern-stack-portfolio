@@ -33,7 +33,9 @@ function isRateLimited(ip: string) {
 
   if (attempts.size > 500) {
     for (const [key, timestamps] of attempts) {
-      if (timestamps.every((timestamp) => now - timestamp > RATE_LIMIT_WINDOW_MS)) {
+      if (
+        timestamps.every((timestamp) => now - timestamp > RATE_LIMIT_WINDOW_MS)
+      ) {
         attempts.delete(key);
       }
     }
@@ -120,6 +122,10 @@ export async function POST(request: Request) {
 
   const userAgent = request.headers.get("user-agent")?.slice(0, 300);
 
+  // Save to MongoDB. If the database is down, keep going: the email is the
+  // part that makes sure the message reaches the owner.
+  let savedId: string | null = null;
+
   try {
     await connectToDatabase();
 
@@ -133,41 +139,52 @@ export async function POST(request: Request) {
       emailSent: false,
     });
 
-    const emailResult = await sendContactNotification({
+    savedId = saved._id.toString();
+  } catch (error) {
+    console.error("[contact] database save failed:", error);
+  }
+
+  let emailResult: { sent: boolean; reason?: string };
+
+  try {
+    emailResult = await sendContactNotification({
       name,
       email,
       subject,
       message,
     });
-
-    if (!emailResult.sent) {
-      console.error("[contact] email delivery failed:", emailResult.reason);
-      return NextResponse.json(
-        {
-          error:
-            "Your message was saved, but the email notification could not be delivered. Please try again in a moment, or email me directly.",
-        },
-        { status: 502 },
-      );
-    }
-
-    await ContactMessage.updateOne(
-      { _id: saved._id },
-      { $set: { emailSent: true } },
-    );
-
-    return NextResponse.json(
-      { ok: true, id: saved._id.toString() },
-      { status: 201 },
-    );
   } catch (error) {
-    console.error("[contact] submission failed:", error);
+    emailResult = {
+      sent: false,
+      reason: error instanceof Error ? error.message : "Unknown email error",
+    };
+  }
+
+  if (!emailResult.sent) {
+    console.error("[contact] email delivery failed:", emailResult.reason);
     return NextResponse.json(
       {
-        error:
-          "Something went wrong on my side. Please try again in a moment, or email me directly.",
+        error: savedId
+          ? "Your message was saved, but the email notification could not be delivered. Please try again in a moment, or email me directly."
+          : "Something went wrong on my side. Please try again in a moment, or email me directly.",
       },
-      { status: 500 },
+      { status: 502 },
     );
   }
+
+  if (savedId) {
+    try {
+      await ContactMessage.updateOne(
+        { _id: savedId },
+        { $set: { emailSent: true } },
+      );
+    } catch (error) {
+      console.error("[contact] could not mark email as sent:", error);
+    }
+  }
+
+  return NextResponse.json(
+    { ok: true, ...(savedId ? { id: savedId } : {}) },
+    { status: 201 },
+  );
 }
