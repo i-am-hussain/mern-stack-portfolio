@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 });
 
 const display = Space_Grotesk({
-  variable: "--font-display",
+  variable: "--font-space-grotesk",
   subsets: ["latin"],
   display: "swap",
 });
@@ -52,7 +52,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} ${display.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-ink font-sans text-slate-200 selection:bg-mint/25">
+      <body className="min-h-full bg-ink font-sans text-slate-200">
         {children}
       </body>
     </html>

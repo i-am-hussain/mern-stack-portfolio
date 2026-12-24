@@ -1,161 +1,280 @@
 "use client";
 
-import { useMemo, useRef } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
-import {
-  Float,
-  MeshDistortMaterial,
-  Sparkles,
-  Stars,
-} from "@react-three/drei";
-import { getConsoleFunction, setConsoleFunction } from "three";
+import { useRef } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Edges, Html, RoundedBox, Sparkles, Stars } from "@react-three/drei";
 import * as THREE from "three";
+import "./quiet-three";
 
-/**
- * @react-three/fiber v9 still creates a THREE.Clock internally, which three.js
- * r183+ flags as deprecated. The migration to THREE.Timer only exists in the
- * unreleased fiber v10, so filter that single upstream notice and forward every
- * other three.js message untouched. Remove once fiber v10 is stable.
- * Upstream: https://github.com/pmndrs/react-three-fiber/issues/3741
- */
-const forwardThreeConsole = getConsoleFunction();
-setConsoleFunction((type, message, ...params) => {
-  if (
-    type === "warn" &&
-    message.startsWith(
-      "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
-    )
-  ) {
-    return;
-  }
+/** The four layers of the MERN stack, drawn as a floating 3D stack. */
+const STACK = [
+  { name: "React", role: "Interface", color: "#5ce1e6" },
+  { name: "Express", role: "API layer", color: "#c8f751" },
+  { name: "Node.js", role: "Runtime", color: "#6ee7b7" },
+  { name: "MongoDB", role: "Database", color: "#a78bfa" },
+];
 
-  if (forwardThreeConsole) {
-    forwardThreeConsole(type, message, ...params);
-  } else {
-    console[type](message, ...params);
-  }
-});
+const LAYER_GAP = 0.86;
+const TOP_Y = ((STACK.length - 1) * LAYER_GAP) / 2;
+
+const BEAMS: [number, number][] = [
+  [-1.32, -0.72],
+  [1.32, -0.72],
+  [-1.32, 0.72],
+  [1.32, 0.72],
+];
 
 const SATELLITES = [
-  { angle: 0.3, radius: 2.15, y: 0.55, color: "#5eead4", size: 0.1 },
-  { angle: 1.65, radius: 2.4, y: -0.45, color: "#67e8f9", size: 0.075 },
-  { angle: 3.1, radius: 2.05, y: 0.2, color: "#a78bfa", size: 0.085 },
-  { angle: 4.4, radius: 2.55, y: -0.7, color: "#5eead4", size: 0.06 },
-  { angle: 5.35, radius: 2.2, y: 0.85, color: "#93c5fd", size: 0.07 },
-];
+  { angle: 0.4, radius: 2.45, y: 0.7, color: "#5ce1e6", size: 0.09 },
+  { angle: 1.7, radius: 2.7, y: -0.5, color: "#c8f751", size: 0.075 },
+  { angle: 3.2, radius: 2.4, y: 0.25, color: "#a78bfa", size: 0.08 },
+  { angle: 4.5, radius: 2.75, y: -0.75, color: "#6ee7b7", size: 0.06 },
+  { angle: 5.4, radius: 2.5, y: 0.9, color: "#5ce1e6", size: 0.065 },
+].map((item) => ({
+  ...item,
+  position: [
+    Math.cos(item.angle) * item.radius,
+    item.y,
+    Math.sin(item.angle) * item.radius,
+  ] as [number, number, number],
+}));
+
+function LayerIcon({ index, color }: { index: number; color: string }) {
+  // React — atom
+  if (index === 0) {
+    return (
+      <group>
+        {[0, 1, 2].map((ring) => (
+          <mesh key={ring} rotation={[0, (ring * Math.PI) / 3, 0]}>
+            <torusGeometry args={[0.17, 0.014, 8, 40]} />
+            <meshStandardMaterial
+              color={color}
+              emissive={color}
+              emissiveIntensity={1.1}
+              metalness={0.4}
+              roughness={0.3}
+            />
+          </mesh>
+        ))}
+        <mesh>
+          <sphereGeometry args={[0.05, 16, 16]} />
+          <meshStandardMaterial
+            color={color}
+            emissive={color}
+            emissiveIntensity={2}
+          />
+        </mesh>
+      </group>
+    );
+  }
+
+  // Express — hexagon tile
+  if (index === 1) {
+    return (
+      <group>
+        <mesh rotation={[0, Math.PI / 6, 0]}>
+          <cylinderGeometry args={[0.17, 0.17, 0.06, 6]} />
+          <meshStandardMaterial
+            color={color}
+            emissive={color}
+            emissiveIntensity={0.8}
+            metalness={0.6}
+            roughness={0.25}
+          />
+        </mesh>
+        <mesh position={[0, 0.04, 0]}>
+          <cylinderGeometry args={[0.08, 0.08, 0.02, 6]} />
+          <meshStandardMaterial color="#06110a" metalness={0.6} roughness={0.4} />
+        </mesh>
+      </group>
+    );
+  }
+
+  // Node.js — faceted crystal
+  if (index === 2) {
+    return (
+      <group>
+        <mesh>
+          <icosahedronGeometry args={[0.14, 0]} />
+          <meshStandardMaterial
+            color={color}
+            emissive={color}
+            emissiveIntensity={0.8}
+            flatShading
+            metalness={0.55}
+            roughness={0.25}
+          />
+        </mesh>
+        <mesh scale={1.4}>
+          <icosahedronGeometry args={[0.14, 0]} />
+          <meshBasicMaterial color={color} wireframe transparent opacity={0.45} />
+        </mesh>
+      </group>
+    );
+  }
+
+  // MongoDB — database cylinders
+  return (
+    <group>
+      {[0, 1, 2].map((disc) => (
+        <mesh key={disc} position={[0, (disc - 1) * 0.07, 0]}>
+          <cylinderGeometry args={[0.15, 0.15, 0.05, 28]} />
+          <meshStandardMaterial
+            color={color}
+            emissive={color}
+            emissiveIntensity={0.7}
+            metalness={0.55}
+            roughness={0.25}
+          />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+function StackLayer({
+  index,
+  reducedMotion,
+  showLabels,
+}: {
+  index: number;
+  reducedMotion: boolean;
+  showLabels: boolean;
+}) {
+  const layer = STACK[index];
+  const group = useRef<THREE.Group>(null);
+  const baseY = TOP_Y - index * LAYER_GAP;
+
+  useFrame((state) => {
+    if (!group.current) return;
+    const t = state.clock.elapsedTime;
+    group.current.position.y =
+      baseY + (reducedMotion ? 0 : Math.sin(t * 0.85 + index * 0.9) * 0.05);
+  });
+
+  return (
+    <group ref={group} position={[0, baseY, 0]}>
+      <RoundedBox args={[3, 0.13, 1.7]} radius={0.065} smoothness={5}>
+        <meshPhysicalMaterial
+          color="#0a0e15"
+          metalness={0.9}
+          roughness={0.24}
+          clearcoat={1}
+          clearcoatRoughness={0.16}
+          emissive={layer.color}
+          emissiveIntensity={0.16}
+        />
+        <Edges threshold={20} color={layer.color} />
+      </RoundedBox>
+
+      <group position={[-1.05, 0.12, 0.36]}>
+        <LayerIcon index={index} color={layer.color} />
+      </group>
+
+      <mesh position={[-0.35, 0.075, -0.42]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[1.05, 0.035]} />
+        <meshBasicMaterial color={layer.color} transparent opacity={0.4} />
+      </mesh>
+
+      {showLabels ? (
+        <Html
+          position={[1.35, 0.06, 0.1]}
+          center
+          zIndexRange={[10, 0]}
+          style={{ pointerEvents: "none" }}
+        >
+          <div className="pointer-events-none flex select-none items-center gap-2 whitespace-nowrap rounded-full border border-white/10 bg-[#080b11]/85 px-3 py-1.5 shadow-[0_10px_30px_rgba(0,0,0,0.55)] backdrop-blur-md">
+            <span
+              className="size-1.5 rounded-full"
+              style={{
+                backgroundColor: layer.color,
+                boxShadow: `0 0 10px ${layer.color}`,
+              }}
+            />
+            <span className="font-display text-[0.78rem] font-medium tracking-tight text-white">
+              {layer.name}
+            </span>
+            <span className="font-mono text-[0.52rem] uppercase tracking-[0.16em] text-slate-400">
+              {layer.role}
+            </span>
+          </div>
+        </Html>
+      ) : null}
+    </group>
+  );
+}
 
 function SceneContent({ reducedMotion }: { reducedMotion: boolean }) {
   const root = useRef<THREE.Group>(null);
-  const orbit = useRef<THREE.Group>(null);
-  const orbitOuter = useRef<THREE.Group>(null);
+  const ringA = useRef<THREE.Mesh>(null);
+  const ringB = useRef<THREE.Mesh>(null);
   const satellites = useRef<THREE.Group>(null);
-
-  const satellitePositions = useMemo(
-    () =>
-      SATELLITES.map((item) => ({
-        ...item,
-        position: [
-          Math.cos(item.angle) * item.radius,
-          item.y,
-          Math.sin(item.angle) * item.radius,
-        ] as [number, number, number],
-      })),
-    [],
-  );
+  const { viewport, size } = useThree();
+  const showLabels = size.width >= 440;
+  const scale = THREE.MathUtils.clamp(viewport.width / 6.2, 0.55, 1);
 
   useFrame((state, delta) => {
     const d = Math.min(delta, 0.05);
 
-    if (root.current && !reducedMotion) {
+    if (root.current) {
+      const targetY = -0.32 + (reducedMotion ? 0 : state.pointer.x * 0.34);
+      const targetX = 0.2 + (reducedMotion ? 0 : -state.pointer.y * 0.12);
       root.current.rotation.y = THREE.MathUtils.damp(
         root.current.rotation.y,
-        state.pointer.x * 0.42,
-        2.4,
+        targetY,
+        2.2,
         d,
       );
       root.current.rotation.x = THREE.MathUtils.damp(
         root.current.rotation.x,
-        -state.pointer.y * 0.28,
-        2.4,
+        targetX,
+        2.2,
         d,
       );
     }
 
     if (!reducedMotion) {
-      if (orbit.current) orbit.current.rotation.z += d * 0.14;
-      if (orbitOuter.current) orbitOuter.current.rotation.y -= d * 0.1;
-      if (satellites.current) satellites.current.rotation.y += d * 0.18;
+      if (ringA.current) ringA.current.rotation.z += d * 0.06;
+      if (ringB.current) ringB.current.rotation.z -= d * 0.05;
+      if (satellites.current) satellites.current.rotation.y += d * 0.14;
     }
   });
 
   return (
-    <group ref={root}>
-      <Float
-        speed={reducedMotion ? 0 : 1.4}
-        rotationIntensity={reducedMotion ? 0 : 0.35}
-        floatIntensity={reducedMotion ? 0 : 0.9}
-      >
-        <mesh>
-          <icosahedronGeometry args={[1.42, 14]} />
-          <MeshDistortMaterial
-            color="#0a1d29"
-            emissive="#0d5f56"
-            emissiveIntensity={0.22}
-            metalness={0.94}
-            roughness={0.18}
-            distort={0.34}
-            speed={reducedMotion ? 0 : 1.5}
-            envMapIntensity={0.6}
-          />
-        </mesh>
+    <group ref={root} rotation={[0.2, -0.32, 0]} scale={scale}>
+      {STACK.map((_, index) => (
+        <StackLayer
+          key={index}
+          index={index}
+          reducedMotion={reducedMotion}
+          showLabels={showLabels}
+        />
+      ))}
 
-        <mesh scale={1.045}>
-          <icosahedronGeometry args={[1.42, 1]} />
-          <meshBasicMaterial
-            color="#5eead4"
-            wireframe
-            transparent
-            opacity={0.16}
-          />
+      {BEAMS.map(([x, z], index) => (
+        <mesh key={index} position={[x, 0, z]}>
+          <cylinderGeometry args={[0.008, 0.008, TOP_Y * 2 + 0.2, 6]} />
+          <meshBasicMaterial color="#c8f751" transparent opacity={0.22} />
         </mesh>
+      ))}
 
-        <mesh scale={1.32} rotation={[0.35, 0.8, 0.15]}>
-          <icosahedronGeometry args={[1.42, 1]} />
-          <meshBasicMaterial
-            color="#7dd3fc"
-            wireframe
-            transparent
-            opacity={0.055}
-          />
-        </mesh>
-      </Float>
-
-      <group ref={orbit} rotation={[1.22, 0.14, 0]}>
-        <mesh>
-          <torusGeometry args={[2.08, 0.006, 12, 180]} />
-          <meshBasicMaterial color="#5eead4" transparent opacity={0.42} />
-        </mesh>
-        <mesh>
-          <torusGeometry args={[2.26, 0.004, 12, 180]} />
-          <meshBasicMaterial color="#5eead4" transparent opacity={0.14} />
-        </mesh>
-      </group>
-
-      <group ref={orbitOuter} rotation={[0.55, 0.9, 0.42]}>
-        <mesh>
-          <torusGeometry args={[2.62, 0.004, 12, 180]} />
-          <meshBasicMaterial color="#818cf8" transparent opacity={0.22} />
-        </mesh>
-      </group>
+      <mesh ref={ringA} rotation={[Math.PI / 2 + 0.12, 0.18, 0]}>
+        <torusGeometry args={[2.5, 0.006, 10, 220]} />
+        <meshBasicMaterial color="#c8f751" transparent opacity={0.32} />
+      </mesh>
+      <mesh ref={ringB} rotation={[Math.PI / 2 - 0.32, -0.4, 0.16]}>
+        <torusGeometry args={[2.9, 0.005, 10, 220]} />
+        <meshBasicMaterial color="#a78bfa" transparent opacity={0.22} />
+      </mesh>
 
       <group ref={satellites}>
-        {satellitePositions.map((satellite, index) => (
+        {SATELLITES.map((satellite, index) => (
           <mesh key={index} position={satellite.position}>
             <octahedronGeometry args={[satellite.size, 0]} />
             <meshStandardMaterial
               color={satellite.color}
               emissive={satellite.color}
-              emissiveIntensity={1.6}
+              emissiveIntensity={1.5}
               metalness={0.4}
               roughness={0.3}
             />
@@ -164,12 +283,12 @@ function SceneContent({ reducedMotion }: { reducedMotion: boolean }) {
       </group>
 
       <Sparkles
-        count={60}
-        scale={[6.5, 5.5, 4]}
+        count={50}
+        scale={[5.6, 5, 4]}
         size={2}
-        speed={reducedMotion ? 0 : 0.35}
+        speed={reducedMotion ? 0 : 0.3}
         opacity={0.5}
-        color="#99f6e4"
+        color="#c8f751"
       />
     </group>
   );
@@ -183,7 +302,7 @@ export default function HeroScene() {
   return (
     <Canvas
       dpr={[1, 1.75]}
-      camera={{ position: [0, 0, 6.4], fov: 40 }}
+      camera={{ position: [0, 0.9, 8.8], fov: 36 }}
       gl={{
         antialias: true,
         alpha: true,
@@ -191,33 +310,35 @@ export default function HeroScene() {
       }}
       style={{ touchAction: "pan-y" }}
     >
-      <ambientLight intensity={0.65} />
-      <directionalLight
-        position={[4, 5, 6]}
-        intensity={2.4}
-        color="#e6fbff"
+      <ambientLight intensity={0.7} />
+      <directionalLight position={[4, 6, 7]} intensity={2.2} color="#f3fff0" />
+      <pointLight
+        position={[-5, -2, 4]}
+        intensity={30}
+        distance={16}
+        color="#5ce1e6"
       />
       <pointLight
-        position={[-4, -2, 4]}
+        position={[5, 3, -3]}
         intensity={26}
-        distance={14}
-        color="#5eead4"
+        distance={16}
+        color="#c8f751"
       />
       <pointLight
-        position={[4, 2, -4]}
-        intensity={22}
+        position={[0, -4, 3]}
+        intensity={18}
         distance={14}
         color="#a78bfa"
       />
       <SceneContent reducedMotion={reducedMotion} />
       <Stars
-        radius={60}
-        depth={38}
-        count={1300}
-        factor={3.2}
+        radius={55}
+        depth={36}
+        count={900}
+        factor={3}
         saturation={0}
         fade
-        speed={reducedMotion ? 0 : 0.5}
+        speed={reducedMotion ? 0 : 0.4}
       />
     </Canvas>
   );

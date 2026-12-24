@@ -10,6 +10,7 @@ import Footer from "@/components/Footer";
 export default function Home() {
   return (
     <div className="relative min-h-screen overflow-x-clip">
+      <div className="site-bg" aria-hidden="true" />
       <Nav />
       <main>
         <Hero />
