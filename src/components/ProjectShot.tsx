@@ -29,7 +29,7 @@ export default function ProjectShot({
       fill
       unoptimized
       sizes="(min-width: 1024px) 40vw, 92vw"
-      className="object-cover object-top"
+      className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
       onError={() => setFailed(true)}
     />
   );

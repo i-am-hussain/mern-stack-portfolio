@@ -24,13 +24,13 @@ export default function SectionHeading({
           align === "center" ? "justify-center" : ""
         }`}
       >
-        <span className="font-mono text-[0.7rem] tracking-widest text-mint/80">
+        <span className="grid h-6 min-w-6 place-items-center rounded-md border border-acid/30 bg-acid/10 px-1.5 font-mono text-[0.62rem] font-medium text-acid">
           {index}
         </span>
-        <span className="h-px w-8 bg-gradient-to-r from-mint/60 to-transparent" />
         <span className="eyebrow">{eyebrow}</span>
+        <span className="h-px w-10 bg-gradient-to-r from-white/25 to-transparent" />
       </div>
-      <h2 className="mt-5 font-display text-[clamp(1.9rem,4.2vw,3rem)] font-medium leading-[1.08] tracking-[-0.03em] text-white text-balance">
+      <h2 className="mt-5 font-display text-[clamp(2rem,4.4vw,3.25rem)] font-medium leading-[1.04] tracking-[-0.035em] text-white text-balance">
         {title}
       </h2>
       {description ? (

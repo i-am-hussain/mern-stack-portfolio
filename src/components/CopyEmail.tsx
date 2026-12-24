@@ -20,11 +20,11 @@ export default function CopyEmail({ email }: { email: string }) {
     <button
       type="button"
       onClick={copy}
-      className="grid size-8 place-items-center rounded-lg border border-white/10 text-slate-400 transition-colors hover:border-mint/30 hover:text-mint"
+      className="grid size-9 place-items-center rounded-xl border border-white/10 text-slate-400 transition-colors hover:border-acid/40 hover:text-acid"
       aria-label={copied ? "Email copied" : "Copy email address"}
     >
       {copied ? (
-        <Check className="size-3.5 text-mint" />
+        <Check className="size-4 text-acid" />
       ) : (
         <Copy className="size-3.5" />
       )}

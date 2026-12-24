@@ -21,8 +21,8 @@ export default function Contact() {
   return (
     <section id="contact" className="relative overflow-hidden py-24 sm:py-32">
       <div className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute left-1/2 top-10 h-[30rem] w-[30rem] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(45,212,191,0.1),transparent_65%)] blur-3xl" />
-        <div className="absolute bottom-0 right-0 h-[24rem] w-[24rem] rounded-full bg-[radial-gradient(circle,rgba(99,102,241,0.1),transparent_65%)] blur-3xl" />
+        <div className="absolute left-1/2 top-10 h-[32rem] w-[32rem] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(200,247,81,0.09),transparent_65%)] blur-3xl" />
+        <div className="absolute bottom-0 right-0 h-[26rem] w-[26rem] rounded-full bg-[radial-gradient(circle,rgba(99,102,241,0.1),transparent_65%)] blur-3xl" />
       </div>
 
       <div className="container-x relative">
@@ -45,9 +45,9 @@ export default function Contact() {
 
             <div className="mt-9 space-y-3">
               <Reveal delay={80}>
-                <div className="group flex items-center justify-between gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.02] px-4 py-3.5 transition-colors hover:border-mint/25">
+                <div className="group flex items-center justify-between gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.02] px-4 py-4 transition-colors hover:border-acid/30">
                   <div className="flex min-w-0 items-center gap-3.5">
-                    <span className="grid size-9 shrink-0 place-items-center rounded-xl border border-white/[0.08] bg-white/[0.03] text-mint">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-acid/20 bg-acid/[0.07] text-acid">
                       <Mail className="size-4" />
                     </span>
                     <div className="min-w-0">
@@ -56,7 +56,7 @@ export default function Contact() {
                       </p>
                       <a
                         href={`mailto:${profile.email}`}
-                        className="mt-0.5 block truncate text-[0.85rem] text-slate-200 transition-colors hover:text-mint"
+                        className="mt-0.5 block truncate text-[0.85rem] text-slate-200 transition-colors hover:text-acid"
                       >
                         {profile.email}
                       </a>
@@ -67,8 +67,8 @@ export default function Contact() {
               </Reveal>
 
               <Reveal delay={140}>
-                <div className="flex items-center gap-3.5 rounded-2xl border border-white/[0.07] bg-white/[0.02] px-4 py-3.5 transition-colors hover:border-mint/25">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-xl border border-white/[0.08] bg-white/[0.03] text-mint">
+                <div className="flex items-center gap-3.5 rounded-2xl border border-white/[0.07] bg-white/[0.02] px-4 py-4 transition-colors hover:border-acid/30">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-acid/20 bg-acid/[0.07] text-acid">
                     <Phone className="size-4" />
                   </span>
                   <div className="min-w-0">
@@ -77,7 +77,7 @@ export default function Contact() {
                     </p>
                     <a
                       href={`tel:${profile.phone.replace(/\s/g, "")}`}
-                      className="mt-0.5 block text-[0.85rem] text-slate-200 transition-colors hover:text-mint"
+                      className="mt-0.5 block text-[0.85rem] text-slate-200 transition-colors hover:text-acid"
                     >
                       {profile.phone}
                     </a>
@@ -86,8 +86,8 @@ export default function Contact() {
               </Reveal>
 
               <Reveal delay={200}>
-                <div className="flex items-center gap-3.5 rounded-2xl border border-white/[0.07] bg-white/[0.02] px-4 py-3.5">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-xl border border-white/[0.08] bg-white/[0.03] text-mint">
+                <div className="flex items-center gap-3.5 rounded-2xl border border-white/[0.07] bg-white/[0.02] px-4 py-4">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-acid/20 bg-acid/[0.07] text-acid">
                     <MapPin className="size-4" />
                   </span>
                   <div className="min-w-0">
@@ -103,11 +103,11 @@ export default function Contact() {
             </div>
 
             <Reveal delay={260}>
-              <div className="mt-6 rounded-2xl border border-mint/15 bg-mint/[0.04] px-4 py-4">
-                <div className="flex items-center gap-2 text-[0.72rem] font-medium text-mint">
+              <div className="mt-6 rounded-2xl border border-acid/15 bg-acid/[0.045] px-5 py-4">
+                <div className="flex items-center gap-2 text-[0.72rem] font-medium text-acid">
                   <span className="relative flex size-2">
-                    <span className="absolute inline-flex size-full animate-ping rounded-full bg-mint opacity-60" />
-                    <span className="relative inline-flex size-2 rounded-full bg-mint" />
+                    <span className="absolute inline-flex size-full animate-ping rounded-full bg-acid opacity-60" />
+                    <span className="relative inline-flex size-2 rounded-full bg-acid" />
                   </span>
                   {profile.availability}
                 </div>
@@ -133,7 +133,7 @@ export default function Contact() {
                       target={social.href.startsWith("http") ? "_blank" : undefined}
                       rel="noreferrer"
                       aria-label={social.label}
-                      className="grid size-9 place-items-center rounded-full border border-white/[0.08] text-slate-400 transition-colors hover:border-mint/35 hover:text-mint"
+                      className="grid size-9 place-items-center rounded-full border border-white/[0.08] text-slate-400 transition-colors hover:border-acid/40 hover:text-acid"
                     >
                       <Icon className="size-4" />
                     </a>
@@ -145,7 +145,7 @@ export default function Contact() {
             <Reveal delay={380}>
               <a
                 href={`mailto:${profile.email}`}
-                className="mt-7 inline-flex items-center gap-1.5 text-[0.8rem] font-medium text-slate-300 transition-colors hover:text-mint"
+                className="mt-7 inline-flex items-center gap-1.5 text-[0.8rem] font-medium text-slate-300 transition-colors hover:text-acid"
               >
                 Prefer email? Write to me directly
                 <ArrowUpRight className="size-3.5" />
@@ -154,7 +154,7 @@ export default function Contact() {
           </div>
 
           <Reveal delay={200} className="relative">
-            <div className="absolute -inset-2 -z-10 rounded-[2rem] bg-[radial-gradient(circle_at_70%_0%,rgba(94,234,212,0.1),transparent_60%)] blur-2xl" />
+            <div className="absolute -inset-2 -z-10 rounded-[2.4rem] bg-[radial-gradient(circle_at_70%_0%,rgba(200,247,81,0.1),transparent_60%)] blur-2xl" />
             <ContactForm />
           </Reveal>
         </div>
