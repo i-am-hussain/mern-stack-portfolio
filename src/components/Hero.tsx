@@ -21,11 +21,11 @@ const socialIcons = {
   mail: Mail,
 };
 
-const orbitChips = [
-  { label: "React · Next.js", className: "left-0 top-[12%]", delay: "0s" },
-  { label: "Node · Express", className: "right-0 top-[26%]", delay: "1.2s" },
-  { label: "MongoDB", className: "bottom-[16%] left-[4%]", delay: "2.4s" },
-  { label: "Three.js", className: "bottom-[28%] right-[1%]", delay: "0.7s" },
+const stackLabels = [
+  { name: "React", role: "Interface", color: "#5ce1e6", delay: "0s" },
+  { name: "Express", role: "API layer", color: "#c8f751", delay: "0.9s" },
+  { name: "Node.js", role: "Runtime", color: "#6ee7b7", delay: "1.8s" },
+  { name: "MongoDB", role: "Database", color: "#a78bfa", delay: "2.7s" },
 ];
 
 export default function Hero() {
@@ -150,16 +150,29 @@ export default function Hero() {
               <div className="absolute inset-8 rounded-full bg-[radial-gradient(circle,rgba(200,247,81,0.13),transparent_62%)] blur-2xl" />
               <div className="absolute inset-0 rounded-[2.5rem] bg-[radial-gradient(circle_at_50%_50%,rgba(92,225,230,0.06),transparent_60%)]" />
               <HeroVisual />
-              {orbitChips.map((chip) => (
-                <span
-                  key={chip.label}
-                  className={`absolute z-20 hidden animate-float items-center gap-1.5 rounded-full border border-white/10 bg-[#080b11]/85 px-3 py-1.5 font-mono text-[0.65rem] tracking-wide text-slate-200 shadow-[0_8px_30px_rgba(0,0,0,0.5)] backdrop-blur-md sm:inline-flex ${chip.className}`}
-                  style={{ animationDelay: chip.delay }}
-                >
-                  <span className="size-1.5 rounded-full bg-acid shadow-[0_0_8px_rgba(200,247,81,0.9)]" />
-                  {chip.label}
-                </span>
-              ))}
+              <div className="pointer-events-none absolute inset-y-0 right-0 z-20 hidden flex-col justify-center gap-4 sm:flex">
+                {stackLabels.map((layer) => (
+                  <span
+                    key={layer.name}
+                    className="flex animate-float items-center gap-2 whitespace-nowrap rounded-full border border-white/10 bg-[#080b11]/85 px-3 py-1.5 shadow-[0_10px_30px_rgba(0,0,0,0.55)] backdrop-blur-md"
+                    style={{ animationDelay: layer.delay }}
+                  >
+                    <span
+                      className="size-1.5 rounded-full"
+                      style={{
+                        backgroundColor: layer.color,
+                        boxShadow: `0 0 10px ${layer.color}`,
+                      }}
+                    />
+                    <span className="font-display text-[0.78rem] font-medium tracking-tight text-white">
+                      {layer.name}
+                    </span>
+                    <span className="font-mono text-[0.52rem] uppercase tracking-[0.16em] text-slate-400">
+                      {layer.role}
+                    </span>
+                  </span>
+                ))}
+              </div>
             </div>
           </Reveal>
         </div>

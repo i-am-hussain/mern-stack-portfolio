@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Edges, Html, RoundedBox, Sparkles, Stars } from "@react-three/drei";
+import { Edges, RoundedBox, Sparkles, Stars } from "@react-three/drei";
 import * as THREE from "three";
 import "./quiet-three";
 
@@ -135,11 +135,9 @@ function LayerIcon({ index, color }: { index: number; color: string }) {
 function StackLayer({
   index,
   reducedMotion,
-  showLabels,
 }: {
   index: number;
   reducedMotion: boolean;
-  showLabels: boolean;
 }) {
   const layer = STACK[index];
   const group = useRef<THREE.Group>(null);
@@ -175,31 +173,6 @@ function StackLayer({
         <planeGeometry args={[1.05, 0.035]} />
         <meshBasicMaterial color={layer.color} transparent opacity={0.4} />
       </mesh>
-
-      {showLabels ? (
-        <Html
-          position={[1.35, 0.06, 0.1]}
-          center
-          zIndexRange={[10, 0]}
-          style={{ pointerEvents: "none" }}
-        >
-          <div className="pointer-events-none flex select-none items-center gap-2 whitespace-nowrap rounded-full border border-white/10 bg-[#080b11]/85 px-3 py-1.5 shadow-[0_10px_30px_rgba(0,0,0,0.55)] backdrop-blur-md">
-            <span
-              className="size-1.5 rounded-full"
-              style={{
-                backgroundColor: layer.color,
-                boxShadow: `0 0 10px ${layer.color}`,
-              }}
-            />
-            <span className="font-display text-[0.78rem] font-medium tracking-tight text-white">
-              {layer.name}
-            </span>
-            <span className="font-mono text-[0.52rem] uppercase tracking-[0.16em] text-slate-400">
-              {layer.role}
-            </span>
-          </div>
-        </Html>
-      ) : null}
     </group>
   );
 }
@@ -209,8 +182,7 @@ function SceneContent({ reducedMotion }: { reducedMotion: boolean }) {
   const ringA = useRef<THREE.Mesh>(null);
   const ringB = useRef<THREE.Mesh>(null);
   const satellites = useRef<THREE.Group>(null);
-  const { viewport, size } = useThree();
-  const showLabels = size.width >= 440;
+  const { viewport } = useThree();
   const scale = THREE.MathUtils.clamp(viewport.width / 6.2, 0.55, 1);
 
   useFrame((state, delta) => {
@@ -243,12 +215,7 @@ function SceneContent({ reducedMotion }: { reducedMotion: boolean }) {
   return (
     <group ref={root} rotation={[0.2, -0.32, 0]} scale={scale}>
       {STACK.map((_, index) => (
-        <StackLayer
-          key={index}
-          index={index}
-          reducedMotion={reducedMotion}
-          showLabels={showLabels}
-        />
+        <StackLayer key={index} index={index} reducedMotion={reducedMotion} />
       ))}
 
       {BEAMS.map(([x, z], index) => (
