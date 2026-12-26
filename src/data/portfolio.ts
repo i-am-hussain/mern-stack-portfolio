@@ -51,7 +51,7 @@ export const profile: Profile = {
     "MERN stack developer turning product ideas into polished web applications — crafting React interfaces, wiring Express and Node REST APIs, and shaping MongoDB data models that hold up.",
   resumeUrl: "",
   socials: [
-    { label: "GitHub", href: "https://github.com/sahnawashussain786", icon: "github" },
+    { label: "GitHub", href: "https://github.com/i-am-hussain", icon: "github" },
     { label: "LinkedIn", href: "www.linkedin.com/in/i-am-hussain", icon: "linkedin" },
     { label: "X / Twitter", href: "https://x.com", icon: "twitter" },
     { label: "Email", href: `mailto:${EMAIL}`, icon: "mail" },
